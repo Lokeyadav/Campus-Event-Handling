@@ -4,16 +4,15 @@ import { ENV_VARS } from "../config/envVars.js";
 import { connectDB } from "../config/db.js";
 import User from "../models/user.model.js";
 
-
 await connectDB();
 
 async function createAdminIfNotExists() {
-  const existingAdmin = await User.findOne({ email: "admin@rmd.ac.in" });
+  const existingAdmin = await User.findOne({ email: "blokesh36@jnn.edu.in" });
   if (!existingAdmin) {
-    const hashedPassword = await bcrypt.hash("admin@123", 10);
+    const hashedPassword = await bcrypt.hash("loke@123", 10);
     const adminUser = new User({
       username: "admin",
-      email: "admin@rmd.ac.in",
+      email: "blokesh36@jnn.edu.in",
       password: hashedPassword,
       role: "admin",
     });

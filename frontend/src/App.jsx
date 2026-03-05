@@ -3,6 +3,7 @@ import SignUpPage from "./pages/SignUpPage"
 import LoginPage from "./pages/LoginPage"
 import EventsPage from "./pages/EventsPage"
 import AdminEventsPage from "./pages/AdminEventsPage"
+import ProfilePage from "./pages/ProfilePage"
 import { useAuthStore } from "./store/authUser"
 import { useEffect } from "react"
 import { Loader } from "lucide-react"
@@ -10,11 +11,11 @@ import { Toaster } from "react-hot-toast"
 
 
 function App() {
-  const {user,isCheckingAuth,authCheck}=useAuthStore();
-  useEffect(()=>{
+  const { user, isCheckingAuth, authCheck } = useAuthStore();
+  useEffect(() => {
     authCheck();
-  },[]);
-  
+  }, []);
+
   console.log("User:", user);
   if (isCheckingAuth) {
     return (
@@ -25,7 +26,7 @@ function App() {
   }
 
   return (
-  <> 
+    <>
       <Routes>
         <Route
           path="/"
@@ -47,9 +48,13 @@ function App() {
           path="/admin-events"
           element={user?.role === "admin" ? <AdminEventsPage /> : <Navigate to="/" />}
         />
+        <Route
+          path="/profile"
+          element={user ? <ProfilePage /> : <Navigate to="/login" />}
+        />
       </Routes>
-    <Toaster/> 
-  </>  
+      <Toaster />
+    </>
   )
 }
 

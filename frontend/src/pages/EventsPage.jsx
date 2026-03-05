@@ -94,32 +94,54 @@ const EventsPage = () => {
 
 
   return (
-    <div>
+    <div className="min-h-screen bg-slate-50">
       <Navbar />
-      <div className="max-w-6xl mx-auto p-4">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
-          <Searchbar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-          <EventFilterDropdown filterType={filterType} setFilterType={setFilterType} />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="flex flex-col gap-8">
+          <header className="space-y-2">
+            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Discover Events</h1>
+            <p className="text-slate-500 font-medium italic">Find and join the best campus activities</p>
+          </header>
+
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 p-2">
+            <Searchbar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+            <EventFilterDropdown filterType={filterType} setFilterType={setFilterType} />
+          </div>
+
+          {filteredEvents.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {filteredEvents.map((event) => (
+                <EventCard key={event._id} event={event} onRegisterClick={(e) => {
+                  setSelectedEvent(e);
+                  setShowRegisterOverlay(true);
+                }} />
+              ))}
+            </div>
+          ) : (
+            <div className="glass-card rounded-3xl p-20 text-center flex flex-col items-center gap-4">
+              <div className="p-4 bg-slate-50 rounded-full text-slate-300">
+                <Calendar size={48} />
+              </div>
+              <p className="text-xl font-bold text-slate-900">No events found</p>
+              <p className="text-slate-500">Try adjusting your search or filters</p>
+            </div>
+          )}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredEvents.map((event) => (
-            <EventCard key={event._id} event={event} onRegisterClick={(e) => {
-              setSelectedEvent(e);
-              setShowRegisterOverlay(true);
-            }} />
-          ))}
-        </div>
-      </div>
+      </main>
+
       {showRegisterOverlay && selectedEvent && (
         <RegistrationOverlay
           event={selectedEvent}
           onClose={() => setShowRegisterOverlay(false)}
         />
       )}
-      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
-      <br></br>
+
+      <div className="py-12">
+        <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+      </div>
     </div>
   );
 };
+
 
 export default EventsPage;

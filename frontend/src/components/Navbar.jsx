@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronDown, X } from "lucide-react";
 import { useAuthStore } from "../store/authUser";
+import ProfileDropdown from "./ProfileDropdown";
 
 const Navbar = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -14,66 +14,56 @@ const Navbar = () => {
   };
 
   return (
-    <header className="bg-blue-400 shadow-sm sticky top-0 z-50 px-4 sm:px-6 py-3 flex items-center justify-between h-20">
-      {/* Logo */}
-      <Link to="/">
-        <img
-          src="/CEMS logo st.png"
-          alt="CEMS Logo"
-          className="h-12 w-auto object-contain"
-        />
-      </Link>
-
-      {/* Title */}
-      <div className="hidden sm:flex justify-center flex-1">
-        <h1 className="text-xl font-semibold text-gray-800 text-center">
-          Campus Event Management System
-        </h1>
-      </div>
-
-      {/* Dropdown */}
-      <div className="relative">
-        <button
-          onClick={() => setDropdownOpen(!dropdownOpen)}
-          className="flex items-center gap-1 bg-indigo-100 px-3 py-1.5 rounded hover:bg-indigo-200"
-        >
-          <span className="text-sm font-medium text-indigo-800">
-            {user?.username}
+    <header className="sticky top-0 z-50 px-4 sm:px-8 py-4">
+      <nav className="glass-card rounded-2xl px-6 py-3 flex items-center justify-between mx-auto max-w-7xl">
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+          <img
+            src="/CEMS logo st.png"
+            alt="CEMS Logo"
+            className="h-10 w-auto object-contain drop-shadow-sm"
+          />
+          <span className="hidden lg:block text-xl font-bold bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent">
+            CEMS
           </span>
-          <ChevronDown size={16} />
-        </button>
+        </Link>
 
-        {dropdownOpen && (
-          <div className="absolute right-0 mt-2 w-40 bg-white border rounded shadow-md z-10">
-            {/* Close Button */}
-            <div className="flex justify-end px-2 pt-1">
-              <button
-                onClick={() => setDropdownOpen(false)}
-                className="text-gray-400 hover:text-black"
-              >
-                <X size={18} />
-              </button>
+        {/* Title */}
+        <div className="hidden md:flex justify-center flex-1">
+          <h1 className="text-lg font-bold text-slate-800 tracking-tight">
+            Campus Event Management System
+          </h1>
+        </div>
+
+        {/* User Content */}
+        <div className="relative">
+          <button
+            onClick={() => setDropdownOpen(!dropdownOpen)}
+            className="flex items-center gap-2.5 p-1.5 pr-3 bg-slate-50 border border-slate-100 rounded-full hover:bg-white hover:shadow-md transition-all group"
+          >
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-accent-600 flex items-center justify-center text-white font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
+              {user?.username?.[0]?.toUpperCase()}
             </div>
+            <span className="text-sm font-semibold text-slate-700">
+              {user?.username}
+            </span>
+          </button>
 
-            <button
-              className="w-full px-4 py-2 text-sm hover:bg-gray-100 text-left"
-              onClick={() => {
-                setDropdownOpen(false);
-                alert("Profile coming soon!");
-              }}
-            >
-              Profile
-            </button>
-
-            <button
-              className="w-full px-4 py-2 text-sm text-red-600 hover:bg-gray-100 text-left"
-              onClick={handleLogout}
-            >
-              Logout
-            </button>
-          </div>
-        )}
-      </div>
+          {dropdownOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setDropdownOpen(false)}
+              ></div>
+              <ProfileDropdown
+                user={user}
+                onLogout={handleLogout}
+                onClose={() => setDropdownOpen(false)}
+              />
+            </>
+          )}
+        </div>
+      </nav>
     </header>
   );
 };

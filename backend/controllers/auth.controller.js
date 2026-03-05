@@ -3,15 +3,14 @@ import bcryptjs from "bcryptjs";
 import { generateTokenAndSetCookie } from "../utils/generateToken.js";
 import { ENV_VARS } from "../config/envVars.js";
 
-export async function signup(req,res)
-{
-    try {
-         const {email,username,password}=req.body;
-         if (!email || !password || !username) {
+export async function signup(req, res) {
+	try {
+		const { email, username, password } = req.body;
+		if (!email || !password || !username) {
 			return res.status(400).json({ success: false, message: "All fields are required" });
 		}
-        const emailRegex = /^[a-zA-Z0-9._%+-]+@rmd\.ac\.in$/;
-        if (!emailRegex.test(email)) {
+		const emailRegex = /^[a-zA-Z0-9._%+-]+@(gmail\.com|jnn\.edu\.in)$/;
+		if (!emailRegex.test(email)) {
 			return res.status(400).json({ success: false, message: "Invalid email" });
 		}
 
@@ -31,37 +30,36 @@ export async function signup(req,res)
 			return res.status(400).json({ success: false, message: "Username already exists" });
 		}
 
-        const salt = await bcryptjs.genSalt(10);                             //bcryptjs.genSalt(10);
+		const salt = await bcryptjs.genSalt(10);                             //bcryptjs.genSalt(10);
 		const hashedPassword = await bcryptjs.hash(password, salt);
-        const newUser = new User({
+		const newUser = new User({
 			email,
 			password: hashedPassword,
 			username,
 		});
-        await newUser.save();
-		generateTokenAndSetCookie(newUser,res);
-		
-        res.status(201).json({
+		await newUser.save();
+		generateTokenAndSetCookie(newUser, res);
+
+		res.status(201).json({
 			success: true,
 			user: {
-        _id: newUser._id,
-        email: newUser.email,
-        username: newUser.username,
-        role: newUser.role,
-      },
+				_id: newUser._id,
+				email: newUser.email,
+				username: newUser.username,
+				role: newUser.role,
+			},
 		});
-    } catch (error) {
-        console.log("Error in signup controller", error);
+	} catch (error) {
+		console.log("Error in signup controller", error);
 		res.status(500).json({ success: false, message: "Internal server error" });
-        
-    }
+
+	}
 }
 
-export async function login(req,res)
-{
-    try {
-        const {email,password}=req.body;
-        if (!email || !password) {
+export async function login(req, res) {
+	try {
+		const { email, password } = req.body;
+		if (!email || !password) {
 			return res.status(400).json({ success: false, message: "All fields are required" });
 		}
 
@@ -75,7 +73,7 @@ export async function login(req,res)
 		if (!isPasswordCorrect) {
 			return res.status(400).json({ success: false, message: "Invalid credentials" });
 		}
-        generateTokenAndSetCookie(user,res);
+		generateTokenAndSetCookie(user, res);
 
 		res.status(200).json({
 			success: true,
@@ -84,20 +82,19 @@ export async function login(req,res)
 				password: "",
 			},
 		});
-    } catch (error) {
-        console.log("Error in login controller", error.message);
+	} catch (error) {
+		console.log("Error in login controller", error.message);
 		res.status(500).json({ success: false, message: "Internal server error" });
-        
-    }
+
+	}
 }
 
-export async function logout(req,res)
-{
-    try {
-		res.clearCookie("jwt-portal",{
-			httpOnly:true,
-			sameSite:"strict",
-			secure:ENV_VARS.NODE_ENV !== 'development',
+export async function logout(req, res) {
+	try {
+		res.clearCookie("jwt-portal", {
+			httpOnly: true,
+			sameSite: "strict",
+			secure: ENV_VARS.NODE_ENV !== 'development',
 		});
 		res.status(200).json({ success: true, message: "Logged out successfully" });
 	} catch (error) {
